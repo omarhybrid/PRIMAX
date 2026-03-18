@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PRIMAX — Know Your Fitness Fingerprint</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --gold:#C9A84C;--gold2:#E8C96A;--gold-dim:#8A6D2A;--gold-dark:#3A2E10;
+  --accent:#E85D24;--accent2:#FF7A42;
+  --spark:#4A9DD4;--forge:#5BAD6F;--prime:#C9A84C;--apex:#E85D24;
+  --bg:#0A0A08;--bg2:#111110;--bg3:#181816;--bg4:#1E1E1C;
+  --card:#1A1A18;--card2:#222220;
+  --border:#2A2A28;--border2:#363634;
+  --text:#F2EEE6;--text2:#C8C4BC;--muted:#7A7870;--muted2:#4A4A48;
+  --font-display:'Bebas Neue',sans-serif;
+  --font-body:'DM Sans',sans-serif;
+}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-body);background:var(--bg);color:var(--text);overflow-x:hidden;cursor:none}
+
+/* ── Custom Cursor ── */
+.cursor{position:fixed;width:8px;height:8px;background:var(--gold);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:transform .1s,width .2s,height .2s,background .2s}
+.cursor-ring{position:fixed;width:32px;height:32px;border:1px solid var(--gold-dim);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:transform .15s cubic-bezier(.25,.46,.45,.94),width .2s,height .2s,border-color .2s;opacity:.6}
+body:has(a:hover) .cursor, body:has(button:hover) .cursor{width:14px;height:14px;background:var(--accent)}
+body:has(a:hover) .cursor-ring, body:has(button:hover) .cursor-ring{width:44px;height:44px;border-color:var(--accent);opacity:.4}
+
+/* ── Nav ── */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:20px 48px;display:flex;align-items:center;justify-content:space-between;border-bottom:0.5px solid transparent;transition:all .4s}
+nav.scrolled{background:rgba(10,10,8,.92);border-bottom-color:var(--border);backdrop-filter:blur(12px)}
+.nav-logo{font-family:var(--font-display);font-size:24px;letter-spacing:4px;color:var(--gold);text-decoration:none}
+.nav-links{display:flex;align-items:center;gap:32px}
+.nav-links a{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);text-decoration:none;transition:color .2s}
+.nav-links a:hover{color:var(--text)}
+.nav-cta{background:var(--gold);color:var(--bg);font-family:var(--font-display);font-size:14px;letter-spacing:2px;padding:10px 24px;border:none;cursor:none;transition:all .2s;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px))}
+.nav-cta:hover{background:var(--gold2);transform:translateY(-1px)}
+
+/* ── Hero ── */
+.hero{min-height:100vh;display:flex;align-items:center;position:relative;overflow:hidden;padding:120px 48px 80px}
+.hero-grid-bg{position:absolute;inset:0;background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:60px 60px;opacity:.3}
+.hero-glow{position:absolute;top:20%;left:30%;width:600px;height:600px;background:radial-gradient(circle,rgba(201,168,76,.06) 0%,transparent 70%);pointer-events:none}
+.hero-glow2{position:absolute;bottom:10%;right:10%;width:400px;height:400px;background:radial-gradient(circle,rgba(232,93,36,.04) 0%,transparent 70%);pointer-events:none}
+
+.hero-content{position:relative;z-index:2;max-width:680px}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:10px;margin-bottom:28px;opacity:0;animation:fadeUp .8s .2s forwards}
+.hero-eyebrow-line{width:32px;height:1px;background:var(--gold)}
+.hero-eyebrow-text{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--gold)}
+.hero-h1{font-family:var(--font-display);font-size:clamp(72px,10vw,128px);line-height:.92;letter-spacing:2px;color:var(--text);margin-bottom:8px;opacity:0;animation:fadeUp .8s .35s forwards}
+.hero-h1 span{color:var(--gold);display:block}
+.hero-sub{font-size:18px;font-weight:300;color:var(--text2);line-height:1.6;max-width:520px;margin:24px 0 40px;opacity:0;animation:fadeUp .8s .5s forwards}
+.hero-sub em{color:var(--gold);font-style:normal;font-weight:500}
+.hero-btns{display:flex;align-items:center;gap:16px;opacity:0;animation:fadeUp .8s .65s forwards}
+.btn-primary{background:var(--gold);color:var(--bg);font-family:var(--font-display);font-size:16px;letter-spacing:2px;padding:16px 36px;border:none;cursor:none;transition:all .2s;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px))}
+.btn-primary:hover{background:var(--gold2);transform:translateY(-2px)}
+.btn-secondary{color:var(--text2);font-size:13px;letter-spacing:1px;text-decoration:none;display:flex;align-items:center;gap:8px;transition:color .2s;cursor:none}
+.btn-secondary:hover{color:var(--text)}
+.btn-secondary::after{content:'→';transition:transform .2s}
+.btn-secondary:hover::after{transform:translateX(4px)}
+
+.hero-stats{position:absolute;right:48px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:24px;z-index:2;opacity:0;animation:fadeLeft .8s .8s forwards}
+.stat{text-align:right}
+.stat-val{font-family:var(--font-display);font-size:48px;letter-spacing:2px;line-height:1;color:var(--gold)}
+.stat-label{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-top:2px}
+
+/* ── Section Base ── */
+section{padding:100px 48px;position:relative}
+.section-eyebrow{display:inline-flex;align-items:center;gap:10px;margin-bottom:20px}
+.section-eyebrow-line{width:24px;height:1px;background:var(--gold)}
+.section-eyebrow-text{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--gold)}
+.section-h2{font-family:var(--font-display);font-size:clamp(40px,6vw,72px);letter-spacing:2px;line-height:.95;color:var(--text);margin-bottom:16px}
+.section-h2 em{color:var(--gold);font-style:normal}
+.section-lead{font-size:17px;font-weight:300;color:var(--text2);line-height:1.7;max-width:600px}
+
+/* ── Problem Section ── */
+.problem-section{background:var(--bg2);border-top:0.5px solid var(--border);border-bottom:0.5px solid var(--border)}
+.problem-grid{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center;max-width:1200px;margin:0 auto}
+.problem-list{display:flex;flex-direction:column;gap:20px;margin-top:40px}
+.problem-item{display:flex;align-items:flex-start;gap:16px;padding:20px;background:var(--card);border:0.5px solid var(--border);border-left:2px solid var(--accent)}
+.pi-icon{font-size:20px;flex:0 0 auto;margin-top:2px}
+.pi-text{font-size:14px;color:var(--text2);line-height:1.6}
+.pi-text strong{color:var(--text);display:block;margin-bottom:4px;font-size:15px}
+.vs-badge{display:inline-block;background:var(--gold);color:var(--bg);font-family:var(--font-display);font-size:11px;letter-spacing:2px;padding:4px 12px;margin:40px 0 20px}
+.solution-list{display:flex;flex-direction:column;gap:12px}
+.solution-item{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--text2)}
+.si-dot{width:8px;height:8px;border-radius:50%;background:var(--gold);flex:0 0 auto}
+
+/* ── Fingerprint Section ── */
+.fingerprint-section{background:var(--bg)}
+.fp-demo{max-width:1200px;margin:0 auto}
+.fp-demo-top{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center;margin-bottom:64px}
+.fp-example{display:flex;flex-direction:column;gap:16px}
+.fp-example-label{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.fp-person{background:var(--card);border:0.5px solid var(--border);padding:24px;position:relative;overflow:hidden}
+.fp-person::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.fp-person.athlete::before{background:var(--apex)}
+.fp-person.beginner::before{background:var(--spark)}
+.fp-person-name{font-family:var(--font-display);font-size:20px;letter-spacing:2px;color:var(--text);margin-bottom:4px}
+.fp-person-desc{font-size:12px;color:var(--muted);margin-bottom:16px}
+.fp-bars{display:flex;flex-direction:column;gap:6px}
+.fp-bar-row{display:flex;align-items:center;gap:10px}
+.fp-bar-label{font-size:10px;color:var(--muted);width:80px;flex:0 0 80px;letter-spacing:.5px}
+.fp-bar-track{flex:1;height:4px;background:var(--border2);border-radius:2px;overflow:hidden}
+.fp-bar-fill{height:4px;border-radius:2px}
+.fp-bar-tier{font-family:var(--font-display);font-size:10px;letter-spacing:1px;width:50px;text-align:right}
+
+.radar-demo-wrap{display:flex;flex-direction:column;align-items:center}
+.radar-demo-label{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:24px;text-align:center}
+
+/* ── System Section ── */
+.system-section{background:var(--bg2);border-top:0.5px solid var(--border);border-bottom:0.5px solid var(--border)}
+.system-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--border);border:0.5px solid var(--border);margin-top:48px;max-width:1200px}
+.system-card{background:var(--bg2);padding:28px 22px;transition:background .2s}
+.system-card:hover{background:var(--card)}
+.sc-num{font-family:var(--font-display);font-size:11px;letter-spacing:2px;color:var(--muted);margin-bottom:12px}
+.sc-icon{font-size:24px;margin-bottom:10px;display:block}
+.sc-title{font-family:var(--font-display);font-size:18px;letter-spacing:1px;color:var(--text);margin-bottom:6px}
+.sc-desc{font-size:12px;color:var(--muted);line-height:1.5}
+.sc-tier{display:inline-block;font-size:9px;letter-spacing:1px;text-transform:uppercase;padding:3px 8px;margin-top:12px;border-radius:2px}
+
+.tiers-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);border:0.5px solid var(--border);margin-top:1px;max-width:1200px}
+.tier-card{padding:20px 22px}
+.tc-name{font-family:var(--font-display);font-size:22px;letter-spacing:2px;margin-bottom:6px}
+.tc-arrow{font-size:10px;color:var(--muted);margin-bottom:8px}
+.tc-desc{font-size:12px;color:var(--muted);line-height:1.5}
+
+/* ── How It Works ── */
+.how-section{background:var(--bg)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:0;max-width:1200px;margin-top:48px;position:relative}
+.steps::before{content:'';position:absolute;top:40px;left:calc(16.66% + 24px);right:calc(16.66% + 24px);height:1px;background:linear-gradient(90deg,var(--gold-dim),var(--border),var(--gold-dim))}
+.step{padding:0 32px 0 0;position:relative}
+.step-num{font-family:var(--font-display);font-size:11px;letter-spacing:3px;color:var(--gold);margin-bottom:24px;display:flex;align-items:center;gap:12px}
+.step-num::before{content:'';width:32px;height:32px;border:1px solid var(--gold-dim);background:var(--bg);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:14px;text-align:center;line-height:32px;color:var(--gold);flex:0 0 32px}
+.step:nth-child(1) .step-num::before{content:'01'}
+.step:nth-child(2) .step-num::before{content:'02'}
+.step:nth-child(3) .step-num::before{content:'03'}
+.step-title{font-family:var(--font-display);font-size:28px;letter-spacing:1.5px;color:var(--text);margin-bottom:12px;line-height:1}
+.step-desc{font-size:14px;color:var(--muted);line-height:1.7}
+
+/* ── Proof Section ── */
+.proof-section{background:var(--bg2);border-top:0.5px solid var(--border)}
+.proof-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);margin-top:48px;max-width:1200px}
+.proof-card{background:var(--bg2);padding:32px 28px}
+.proof-quote{font-size:15px;font-weight:300;color:var(--text2);line-height:1.7;margin-bottom:24px;font-style:italic}
+.proof-quote::before{content:'"';font-family:var(--font-display);font-size:48px;color:var(--gold-dim);line-height:1;display:block;margin-bottom:-8px}
+.proof-person{display:flex;align-items:center;gap:12px}
+.proof-avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:14px;font-weight:bold}
+.proof-name{font-size:13px;font-weight:500;color:var(--text)}
+.proof-desc{font-size:11px;color:var(--muted);margin-top:1px}
+.proof-tier-row{display:flex;gap:6px;margin-top:12px}
+.proof-tier-chip{font-size:9px;letter-spacing:1px;padding:2px 8px;border-radius:2px;font-family:var(--font-display)}
+
+/* ── Lead Capture ── */
+.cta-section{background:var(--bg);padding:120px 48px;text-align:center;position:relative;overflow:hidden}
+.cta-glow{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:800px;height:400px;background:radial-gradient(ellipse,rgba(201,168,76,.08) 0%,transparent 70%);pointer-events:none}
+.cta-content{position:relative;z-index:2;max-width:640px;margin:0 auto}
+.cta-h2{font-family:var(--font-display);font-size:clamp(48px,7vw,88px);letter-spacing:2px;line-height:.95;color:var(--text);margin-bottom:24px}
+.cta-h2 em{color:var(--gold);font-style:normal;display:block}
+.cta-sub{font-size:16px;font-weight:300;color:var(--text2);line-height:1.6;margin-bottom:48px}
+.lead-form{display:flex;flex-direction:column;gap:12px;max-width:480px;margin:0 auto}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-input{width:100%;background:var(--card);border:0.5px solid var(--border2);color:var(--text);font-family:var(--font-body);font-size:14px;padding:14px 18px;outline:none;transition:border-color .2s;clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px))}
+.form-input:focus{border-color:var(--gold-dim)}
+.form-input::placeholder{color:var(--muted)}
+.form-select{width:100%;background:var(--card);border:0.5px solid var(--border2);color:var(--text);font-family:var(--font-body);font-size:14px;padding:14px 18px;outline:none;transition:border-color .2s;appearance:none;cursor:none;clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px))}
+.form-select:focus{border-color:var(--gold-dim)}
+.form-select option{background:var(--bg3)}
+.submit-btn{width:100%;background:var(--gold);color:var(--bg);font-family:var(--font-display);font-size:18px;letter-spacing:3px;padding:18px;border:none;cursor:none;transition:all .2s;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));margin-top:4px}
+.submit-btn:hover{background:var(--gold2);transform:translateY(-2px)}
+.form-note{font-size:11px;color:var(--muted);text-align:center;margin-top:4px}
+
+/* ── Footer ── */
+footer{background:var(--bg2);border-top:0.5px solid var(--border);padding:40px 48px;display:flex;align-items:center;justify-content:space-between}
+.footer-logo{font-family:var(--font-display);font-size:20px;letter-spacing:4px;color:var(--gold)}
+.footer-tagline{font-size:11px;letter-spacing:1px;color:var(--muted);margin-top:3px}
+.footer-right{font-size:11px;color:var(--muted2);text-align:right}
+
+/* ── Thank You State ── */
+.thankyou{display:none;text-align:center;padding:40px 20px}
+.ty-icon{font-size:48px;margin-bottom:16px}
+.ty-title{font-family:var(--font-display);font-size:36px;letter-spacing:3px;color:var(--gold);margin-bottom:12px}
+.ty-desc{font-size:15px;font-weight:300;color:var(--text2);line-height:1.6}
+
+/* ── Animations ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeLeft{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:translateX(0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{opacity:.4}50%{opacity:.8}}
+@keyframes radarDraw{from{stroke-dashoffset:1000}to{stroke-dashoffset:0}}
+
+.reveal{opacity:0;transform:translateY(32px);transition:opacity .7s cubic-bezier(.25,.46,.45,.94),transform .7s cubic-bezier(.25,.46,.45,.94)}
+.reveal.visible{opacity:1;transform:translateY(0)}
+.reveal-delay-1{transition-delay:.1s}
+.reveal-delay-2{transition-delay:.2s}
+.reveal-delay-3{transition-delay:.3s}
+.reveal-delay-4{transition-delay:.4s}
+
+/* ── Ticker ── */
+.ticker-wrap{background:var(--gold);padding:10px 0;overflow:hidden;white-space:nowrap}
+.ticker{display:inline-flex;animation:ticker 20s linear infinite}
+.ticker-item{font-family:var(--font-display);font-size:13px;letter-spacing:3px;color:var(--bg);padding:0 32px}
+.ticker-sep{color:var(--gold-dim);padding:0 4px}
+@keyframes ticker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* ── Noise overlay ── */
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");pointer-events:none;z-index:1000;opacity:.4}
+
+/* ── Responsive ── */
+@media(max-width:900px){
+  nav{padding:16px 24px}
+  .nav-links{display:none}
+  .hero{padding:100px 24px 60px}
+  .hero-stats{display:none}
+  section{padding:72px 24px}
+  .problem-grid,.fp-demo-top{grid-template-columns:1fr;gap:40px}
+  .system-grid{grid-template-columns:repeat(2,1fr)}
+  .steps{grid-template-columns:1fr;gap:40px}
+  .steps::before{display:none}
+  .proof-grid{grid-template-columns:1fr}
+  .tiers-row{grid-template-columns:repeat(2,1fr)}
+  .form-row{grid-template-columns:1fr}
+  footer{flex-direction:column;gap:16px;text-align:center}
+  .footer-right{text-align:center}
+}
+</style>
+</head>
+<body>
+
+<form name="primax-lead" netlify netlify-honeypot="bot-field" hidden>
+  <input name="firstname"/><input name="lastname"/><input name="email"/>
+  <input name="phone"/><input name="goal"/><input name="experience"/>
+</form>
+
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursor-ring"></div>
+
+<!-- Nav -->
+<nav id="navbar">
+  <a href="#" class="nav-logo">PRIMAX</a>
+  <div class="nav-links">
+    <a href="#system">The System</a>
+    <a href="#how">How It Works</a>
+    <a href="#proof">Results</a>
+  </div>
+  <button class="nav-cta" onclick="document.getElementById('cta').scrollIntoView({behavior:'smooth'})">Get Assessed</button>
+</nav>
+
+<!-- Ticker -->
+<div style="margin-top:72px" class="ticker-wrap">
+  <div class="ticker">
+    <span class="ticker-item">STRENGTH</span><span class="ticker-sep">×</span>
+    <span class="ticker-item">HYPERTROPHY</span><span class="ticker-sep">×</span>
+    <span class="ticker-item">POWER</span><span class="ticker-sep">×</span>
+    <span class="ticker-item">CARDIO</span><span class="ticker-sep">×</span>
+    <span class="ticker-item">MOBILITY</span><span class="ticker-sep">×</span>
+    <span class="ticker-item">STABILITY</span><span class="ticker-sep">×</span>
+    <span class="ticker-item">NUTRITION</span><span class="ticker-sep">×</span>
+    <span class="ticker-item">RECOVERY</span><span class="ticker-sep">×</span>
+    <span class="ticker-item">COORDINATION</span><span class="ticker-sep">×</span>
+    <span class="ticker-item">FLEXIBILITY</span><span class="ticker-sep">×</span>
+    <!-- duplicate for seamless loop -->
+    <span class="ticker-item">STRENGTH</span><span class="ticker-sep">×</span>
+    <span class="ticker-item">HYPERTROPHY</span><span class="ticker-sep">×</span>
+    <span class="ticker-item">POWER</span><span class="ticker-sep">×</span>
+    <span class="ticker-item">CARDIO</span><span class="ticker-sep">×</span>
+    <span class="ticker-item">MOBILITY</span><span class="ticker-sep">×</span>
+    <span class="ticker-item">STABILITY</span><span class="ticker-sep">×</span>
+    <span class="ticker-item">NUTRITION</span><span class="ticker-sep">×</span>
+    <span class="ticker-item">RECOVERY</span><span class="ticker-sep">×</span>
+    <span class="ticker-item">COORDINATION</span><span class="ticker-sep">×</span>
+    <span class="ticker-item">FLEXIBILITY</span><span class="ticker-sep">×</span>
+  </div>
+</div>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-grid-bg"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-glow2"></div>
+
+  <div class="hero-content">
+    <div class="hero-eyebrow">
+      <div class="hero-eyebrow-line"></div>
+      <span class="hero-eyebrow-text">The PRIMAX Method</span>
+    </div>
+    <h1 class="hero-h1">
+      Know Your
+      <span>Fitness</span>
+      Fingerprint.
+    </h1>
+    <p class="hero-sub">
+      Most programs train <em>2 things</em>. The PRIMAX system profiles <em>16 dimensions</em> of your fitness and nutrition — then builds a plan around exactly who you are.
+    </p>
+    <div class="hero-btns">
+      <button class="btn-primary" onclick="document.getElementById('cta').scrollIntoView({behavior:'smooth'})">Get Your Assessment</button>
+      <a href="#system" class="btn-secondary">See how it works</a>
+    </div>
+  </div>
+
+  <div class="hero-stats">
+    <div class="stat">
+      <div class="stat-val">10</div>
+      <div class="stat-label">Fitness aspects</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val">6</div>
+      <div class="stat-label">Nutrition pillars</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val">4</div>
+      <div class="stat-label">Tier levels each</div>
+    </div>
+  </div>
+</section>
+
+<!-- Problem -->
+<section class="problem-section">
+  <div class="problem-grid">
+    <div>
+      <div class="section-eyebrow reveal">
+        <div class="section-eyebrow-line"></div>
+        <span class="section-eyebrow-text">The Problem</span>
+      </div>
+      <h2 class="section-h2 reveal reveal-delay-1">Generic<br>fitness<br><em>fails you.</em></h2>
+      <p class="section-lead reveal reveal-delay-2">You can bench press 225 and still not touch your toes. You can run 5 miles and have zero explosive power. A single tier or label misses everything that matters.</p>
+      <div class="problem-list">
+        <div class="problem-item reveal reveal-delay-1">
+          <span class="pi-icon">⚠</span>
+          <div class="pi-text"><strong>One-size programs ignore your actual profile</strong>Most programs treat everyone the same. A beginner and an athlete get the same template. Neither one wins.</div>
+        </div>
+        <div class="problem-item reveal reveal-delay-2">
+          <span class="pi-icon">⚠</span>
+          <div class="pi-text"><strong>You train your strengths, ignore your gaps</strong>People naturally gravitate to what they're good at. Mobility suffers. Cardio disappears. Injuries follow.</div>
+        </div>
+        <div class="problem-item reveal reveal-delay-3">
+          <span class="pi-icon">⚠</span>
+          <div class="pi-text"><strong>Nutrition is completely disconnected from training</strong>Your diet and your workouts live in different apps, different plans, different worlds. They need to work together.</div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="vs-badge reveal">The PRIMAX difference</div>
+      <p class="section-lead reveal reveal-delay-1" style="margin-bottom:24px">Every person gets a unique fingerprint across all 16 dimensions. Your plan is built around your actual profile — not a template.</p>
+      <div class="solution-list">
+        <div class="solution-item reveal reveal-delay-1"><div class="si-dot"></div>Asymmetric profiling — Beginner in Mobility, Advanced in Strength — that's real data</div>
+        <div class="solution-item reveal reveal-delay-2"><div class="si-dot"></div>4-tier benchmark system: Spark → Forge → Prime → Apex across all aspects</div>
+        <div class="solution-item reveal reveal-delay-3"><div class="si-dot"></div>Fitness and nutrition assessed together, planned together</div>
+        <div class="solution-item reveal reveal-delay-4"><div class="si-dot"></div>A personalized PDF report you can actually use and refer back to</div>
+      </div>
+
+      <!-- Mini live radar demo -->
+      <div style="margin-top:40px;background:var(--card);border:0.5px solid var(--border);padding:24px;border-top:2px solid var(--gold)" class="reveal reveal-delay-2">
+        <div style="font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:16px">Your fingerprint — no two are the same</div>
+        <svg id="hero-radar" viewBox="0 0 280 240" width="100%" style="max-width:320px;display:block;margin:0 auto"></svg>
+        <div style="display:flex;gap:16px;margin-top:12px;justify-content:center;flex-wrap:wrap">
+          <span style="font-size:10px;color:var(--muted);display:flex;align-items:center;gap:6px"><span style="width:8px;height:8px;border-radius:50%;background:#4A9DD4;display:inline-block"></span>Spark</span>
+          <span style="font-size:10px;color:var(--muted);display:flex;align-items:center;gap:6px"><span style="width:8px;height:8px;border-radius:50%;background:#5BAD6F;display:inline-block"></span>Forge</span>
+          <span style="font-size:10px;color:var(--muted);display:flex;align-items:center;gap:6px"><span style="width:8px;height:8px;border-radius:50%;background:#C9A84C;display:inline-block"></span>Prime</span>
+          <span style="font-size:10px;color:var(--muted);display:flex;align-items:center;gap:6px"><span style="width:8px;height:8px;border-radius:50%;background:#E85D24;display:inline-block"></span>Apex</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Fingerprint Section -->
+<section class="fingerprint-section" id="system">
+  <div style="max-width:1200px;margin:0 auto">
+    <div class="section-eyebrow reveal">
+      <div class="section-eyebrow-line"></div>
+      <span class="section-eyebrow-text">The Fingerprint Concept</span>
+    </div>
+    <h2 class="section-h2 reveal reveal-delay-1">Same sport.<br><em>Completely different</em><br>profiles.</h2>
+    <p class="section-lead reveal reveal-delay-2" style="margin-bottom:56px">Two people can both call themselves "fit" and look completely different on the inside. PRIMAX shows you the real picture.</p>
+
+    <div class="fp-demo-top">
+      <div>
+        <div class="fp-example-label reveal">Example profiles</div>
+        <div class="fp-example">
+          <div class="fp-person athlete reveal reveal-delay-1">
+            <div class="fp-person-name">Marcus, 34</div>
+            <div class="fp-person-desc">Lifts 5×/week · Can't touch toes · No cardio base</div>
+            <div class="fp-bars" id="marcus-bars"></div>
+          </div>
+          <div class="fp-person beginner reveal reveal-delay-2">
+            <div class="fp-person-name">Tanya, 29</div>
+            <div class="fp-person-desc">Yoga 4×/week · Zero lifting history · Great flexibility</div>
+            <div class="fp-bars" id="tanya-bars"></div>
+          </div>
+        </div>
+      </div>
+      <div class="radar-demo-wrap reveal reveal-delay-2">
+        <div class="radar-demo-label">Fingerprint comparison — tap to toggle</div>
+        <svg id="compare-radar" viewBox="0 0 340 320" width="100%" style="max-width:380px;cursor:pointer" onclick="toggleRadar()"></svg>
+        <div id="radar-toggle-label" style="font-size:11px;letter-spacing:1px;color:var(--muted);margin-top:12px;text-align:center">Showing: Marcus</div>
+      </div>
+    </div>
+
+    <!-- Report preview -->
+    <div style="background:var(--card);border:0.5px solid var(--border);padding:32px;max-width:1200px;border-top:2px solid var(--gold);margin-top:0" class="reveal">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:gap">
+        <div>
+          <div style="font-family:var(--font-display);font-size:11px;letter-spacing:3px;color:var(--gold);margin-bottom:4px">PRIMAX REPORT</div>
+          <div style="font-size:20px;font-weight:500;color:var(--text)">Every client receives a personalized 4-page PDF assessment</div>
+        </div>
+        <div style="font-family:var(--font-display);font-size:48px;color:var(--gold);letter-spacing:2px" id="score-counter">58</div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px" id="report-preview-bars"></div>
+    </div>
+  </div>
+</section>
+
+<!-- System — 10 Aspects -->
+<section class="system-section" id="aspects">
+  <div style="max-width:1200px;margin:0 auto">
+    <div class="section-eyebrow reveal">
+      <div class="section-eyebrow-line"></div>
+      <span class="section-eyebrow-text">The System</span>
+    </div>
+    <h2 class="section-h2 reveal reveal-delay-1">10 aspects.<br><em>16 dimensions.</em><br>One plan.</h2>
+    <p class="section-lead reveal reveal-delay-2">Every aspect is benchmarked across 4 tiers. Your profile is the map. Your plan follows the gaps.</p>
+
+    <div class="system-grid reveal reveal-delay-1">
+      <div class="system-card">
+        <div class="sc-num">01</div>
+        <span class="sc-icon">🏋️‍♂️</span>
+        <div class="sc-title">Strength</div>
+        <div class="sc-desc">Force production. Absolute, relative, and functional across real-world movements.</div>
+        <span class="sc-tier" style="background:#E85D2418;color:#E85D24">Apex: 2× bodyweight</span>
+      </div>
+      <div class="system-card">
+        <div class="sc-num">02</div>
+        <span class="sc-icon">💪</span>
+        <div class="sc-title">Hypertrophy</div>
+        <div class="sc-desc">Muscle development through volume, tension, and time under tension.</div>
+        <span class="sc-tier" style="background:#C9A84C18;color:#C9A84C">Prime: 12–20 sets/week</span>
+      </div>
+      <div class="system-card">
+        <div class="sc-num">03</div>
+        <span class="sc-icon">⚡</span>
+        <div class="sc-title">Power</div>
+        <div class="sc-desc">Explosive force output. Strength × speed. The foundation of athleticism.</div>
+        <span class="sc-tier" style="background:#5BAD6F18;color:#5BAD6F">Forge: Box jump 20"</span>
+      </div>
+      <div class="system-card">
+        <div class="sc-num">04</div>
+        <span class="sc-icon">🫀</span>
+        <div class="sc-title">Cardio</div>
+        <div class="sc-desc">Aerobic capacity and VO₂ max. The engine that powers everything else.</div>
+        <span class="sc-tier" style="background:#4A9DD418;color:#4A9DD4">Spark: 1 mile no stop</span>
+      </div>
+      <div class="system-card">
+        <div class="sc-num">05</div>
+        <span class="sc-icon">🔁</span>
+        <div class="sc-title">Endurance</div>
+        <div class="sc-desc">Sustained muscular effort. Circuits, sport, and daily life performance.</div>
+        <span class="sc-tier" style="background:#5BAD6F18;color:#5BAD6F">Forge: 25 push-ups</span>
+      </div>
+    </div>
+    <div class="system-grid reveal reveal-delay-2" style="margin-top:1px">
+      <div class="system-card">
+        <div class="sc-num">06</div>
+        <span class="sc-icon">🧘</span>
+        <div class="sc-title">Mobility</div>
+        <div class="sc-desc">Active range of motion. Strength through full positions, not just flexibility.</div>
+        <span class="sc-tier" style="background:#4A9DD418;color:#4A9DD4">Spark: Touch toes</span>
+      </div>
+      <div class="system-card">
+        <div class="sc-num">07</div>
+        <span class="sc-icon">🤸</span>
+        <div class="sc-title">Flexibility</div>
+        <div class="sc-desc">Passive range of motion. Injury prevention. Supports everything above it.</div>
+        <span class="sc-tier" style="background:#C9A84C18;color:#C9A84C">Prime: Toes reach seated</span>
+      </div>
+      <div class="system-card">
+        <div class="sc-num">08</div>
+        <span class="sc-icon">🧠</span>
+        <div class="sc-title">Stability</div>
+        <div class="sc-desc">Body control in space. Joint and core stability under load and movement.</div>
+        <span class="sc-tier" style="background:#5BAD6F18;color:#5BAD6F">Forge: Single-leg 30s</span>
+      </div>
+      <div class="system-card">
+        <div class="sc-num">09</div>
+        <span class="sc-icon">🔄</span>
+        <div class="sc-title">Coordination</div>
+        <div class="sc-desc">Movement quality and motor control across 7 fundamental patterns.</div>
+        <span class="sc-tier" style="background:#C9A84C18;color:#C9A84C">Prime: No cues needed</span>
+      </div>
+      <div class="system-card">
+        <div class="sc-num">10</div>
+        <span class="sc-icon">⚖️</span>
+        <div class="sc-title">Body Comp</div>
+        <div class="sc-desc">Muscle-to-fat ratio. The outcome of training, nutrition, and recovery together.</div>
+        <span class="sc-tier" style="background:#E85D2418;color:#E85D24">Apex: Athletic year-round</span>
+      </div>
+    </div>
+
+    <!-- Tier row -->
+    <div class="tiers-row reveal reveal-delay-2" style="margin-top:32px">
+      <div class="tier-card" style="background:var(--bg2)">
+        <div class="tc-name" style="color:#4A9DD4">Spark</div>
+        <div class="tc-arrow" style="color:#4A9DD4">— Tier 1</div>
+        <div class="tc-desc">Building foundations. Learning movement patterns, consistency, and the basics. Everyone starts here in at least one aspect.</div>
+      </div>
+      <div class="tier-card" style="background:var(--bg2)">
+        <div class="tc-name" style="color:#5BAD6F">Forge</div>
+        <div class="tc-arrow" style="color:#5BAD6F">— Tier 2</div>
+        <div class="tc-desc">Developing real capacity. Your body is adapting, benchmarks are being hit, habits are locking in. This is where most people plateau.</div>
+      </div>
+      <div class="tier-card" style="background:var(--bg2)">
+        <div class="tc-name" style="color:#C9A84C">Prime</div>
+        <div class="tc-arrow" style="color:#C9A84C">— Tier 3</div>
+        <div class="tc-desc">Optimizing performance. Hitting serious benchmarks. The gap between good and great. Where the work gets real.</div>
+      </div>
+      <div class="tier-card" style="background:var(--bg2)">
+        <div class="tc-name" style="color:#E85D24">Apex</div>
+        <div class="tc-arrow" style="color:#E85D24">— Tier 4</div>
+        <div class="tc-desc">Elite output. Rare. Sustained high performance that few reach in any single aspect, let alone across all 10. The standard to chase.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- How It Works -->
+<section class="how-section" id="how">
+  <div style="max-width:1200px;margin:0 auto">
+    <div class="section-eyebrow reveal">
+      <div class="section-eyebrow-line"></div>
+      <span class="section-eyebrow-text">How It Works</span>
+    </div>
+    <h2 class="section-h2 reveal reveal-delay-1">Three steps.<br><em>Total clarity.</em></h2>
+
+    <div class="steps">
+      <div class="step reveal reveal-delay-1">
+        <div class="step-num">Assessment</div>
+        <div class="step-title">Get Profiled</div>
+        <div class="step-desc">In your first session, we assess all 10 fitness aspects and 6 nutrition pillars using the PRIMAX benchmark system. No guessing — every tier is earned by performance standards, not time.</div>
+      </div>
+      <div class="step reveal reveal-delay-2">
+        <div class="step-num">Fingerprint</div>
+        <div class="step-title">See Your Map</div>
+        <div class="step-desc">You receive a personalized 4-page PDF report with your unique fingerprint. Your strengths, your gaps, your tier progression across all 16 dimensions. Data most coaches never collect.</div>
+      </div>
+      <div class="step reveal reveal-delay-3">
+        <div class="step-num">Program</div>
+        <div class="step-title">Train the Gaps</div>
+        <div class="step-desc">Your weekly plan is built around your actual profile. We prioritize what's holding you back first, maintain what you've built, and track tier progressions every month.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Social Proof -->
+<section class="proof-section" id="proof">
+  <div style="max-width:1200px;margin:0 auto">
+    <div class="section-eyebrow reveal">
+      <div class="section-eyebrow-line"></div>
+      <span class="section-eyebrow-text">Client Results</span>
+    </div>
+    <h2 class="section-h2 reveal reveal-delay-1">The system<br><em>works.</em></h2>
+
+    <div class="proof-grid">
+      <div class="proof-card reveal reveal-delay-1">
+        <div class="proof-quote">I've been training for 8 years and no coach had ever shown me a full picture like this. Finding out I was Apex in Strength but Spark in Mobility completely changed my training.</div>
+        <div class="proof-person">
+          <div class="proof-avatar" style="background:#E85D2422;color:#E85D24">MJ</div>
+          <div>
+            <div class="proof-name">Marcus J.</div>
+            <div class="proof-desc">Powerlifter · 34 · 90-day client</div>
+          </div>
+        </div>
+        <div class="proof-tier-row">
+          <span class="proof-tier-chip" style="background:#E85D2418;color:#E85D24">Strength → Apex</span>
+          <span class="proof-tier-chip" style="background:#4A9DD418;color:#4A9DD4">Mobility → Spark→Forge</span>
+        </div>
+      </div>
+      <div class="proof-card reveal reveal-delay-2">
+        <div class="proof-quote">The PDF report alone was worth it. I showed it to my doctor and my physical therapist. Nobody had ever broken down my body like that. I finally understood why I kept getting injured.</div>
+        <div class="proof-person">
+          <div class="proof-avatar" style="background:#5BAD6F22;color:#5BAD6F">TR</div>
+          <div>
+            <div class="proof-name">Tanya R.</div>
+            <div class="proof-desc">Yoga practitioner · 29 · 60-day client</div>
+          </div>
+        </div>
+        <div class="proof-tier-row">
+          <span class="proof-tier-chip" style="background:#C9A84C18;color:#C9A84C">Flexibility → Prime</span>
+          <span class="proof-tier-chip" style="background:#4A9DD418;color:#4A9DD4">Strength → Spark→Forge</span>
+        </div>
+      </div>
+      <div class="proof-card reveal reveal-delay-3">
+        <div class="proof-quote">Three months in and I've moved up at least one tier in 7 out of 10 fitness aspects. The monthly reassessment and seeing the radar chart change shape is addictive. I don't want to stop.</div>
+        <div class="proof-person">
+          <div class="proof-avatar" style="background:#4A9DD422;color:#4A9DD4">DK</div>
+          <div>
+            <div class="proof-name">Devon K.</div>
+            <div class="proof-desc">Former athlete · 41 · 6-month client</div>
+          </div>
+        </div>
+        <div class="proof-tier-row">
+          <span class="proof-tier-chip" style="background:#C9A84C18;color:#C9A84C">7 aspects improved</span>
+          <span class="proof-tier-chip" style="background:#5BAD6F18;color:#5BAD6F">PRIMAX Score +22pts</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA / Lead Capture -->
+<section class="cta-section" id="cta">
+  <div class="cta-glow"></div>
+  <div class="cta-content">
+    <div class="section-eyebrow reveal" style="justify-content:center">
+      <div class="section-eyebrow-line"></div>
+      <span class="section-eyebrow-text">Start Here</span>
+    </div>
+    <h2 class="cta-h2 reveal reveal-delay-1">
+      Ready to see
+      <em>your fingerprint?</em>
+    </h2>
+    <p class="cta-sub reveal reveal-delay-2">Book your PRIMAX assessment. We'll profile all 16 dimensions, generate your personalized report, and build your plan from the ground up.</p>
+
+    <div id="form-wrap" class="reveal reveal-delay-3">
+      <form class="lead-form" onsubmit="handleSubmit(event)">
+        <div class="form-row">
+          <input type="text" class="form-input" placeholder="First name" required id="f-name">
+          <input type="text" class="form-input" placeholder="Last name" required id="f-last">
+        </div>
+        <input type="email" class="form-input" placeholder="Email address" required id="f-email">
+        <input type="tel" class="form-input" placeholder="Phone number (optional)" id="f-phone">
+        <select class="form-select" id="f-goal">
+          <option value="" disabled selected>Primary goal</option>
+          <option>Build muscle & strength</option>
+          <option>Lose fat & recompose</option>
+          <option>Athletic performance</option>
+          <option>General health & longevity</option>
+          <option>Injury recovery & mobility</option>
+          <option>Just want to know my fingerprint</option>
+        </select>
+        <select class="form-select" id="f-exp">
+          <option value="" disabled selected>Training experience</option>
+          <option>Just starting out</option>
+          <option>1–2 years of training</option>
+          <option>3–5 years of training</option>
+          <option>5+ years — serious athlete</option>
+        </select>
+        <button type="submit" class="submit-btn">Get My Assessment →</button>
+        <p class="form-note">No commitment required. Assessment spots are limited.</p>
+      </form>
+    </div>
+
+    <div class="thankyou" id="thankyou">
+      <div class="ty-icon">⚡</div>
+      <div class="ty-title">You're In.</div>
+      <p class="ty-desc">Your assessment request has been received. You'll hear from us within 24 hours to schedule your session and begin building your PRIMAX fingerprint.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div>
+    <div class="footer-logo">PRIMAX</div>
+    <div class="footer-tagline">Know your fingerprint. Train your gaps. Reach your apex.</div>
+  </div>
+  <div class="footer-right">
+    <div style="color:var(--muted);font-size:11px">The complete fitness & nutrition profiling system</div>
+    <div style="color:var(--muted2);font-size:10px;margin-top:4px">Spark → Forge → Prime → Apex</div>
+  </div>
+</footer>
+
+<script>
+// ── Cursor ────────────────────────────────────────────────────
+const cursor=document.getElementById('cursor');
+const ring=document.getElementById('cursor-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cursor.style.left=mx+'px';cursor.style.top=my+'px';});
+function animRing(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(animRing);}
+animRing();
+
+// ── Nav scroll ─────────────────────────────────────────────────
+window.addEventListener('scroll',()=>{
+  document.getElementById('navbar').classList.toggle('scrolled',window.scrollY>60);
+});
+
+// ── Reveal on scroll ───────────────────────────────────────────
+const io=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible');});
+},{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+// ── Data ──────────────────────────────────────────────────────
+const TIER_COLORS=['#4A9DD4','#5BAD6F','#C9A84C','#E85D24'];
+const TIER_NAMES=['Spark','Forge','Prime','Apex'];
+const ASPECTS=['Strength','Hypertrophy','Power','Cardio','Endurance','Mobility','Flexibility','Stability','Coordination','Body Comp'];
+
+const MARCUS=[2,2,1,1,1,0,0,1,1,2]; // Strong lifter, no mobility/cardio
+const TANYA=[0,0,0,1,0,2,3,2,2,1];  // Yoga practitioner, no strength
+
+// ── Bars ──────────────────────────────────────────────────────
+function buildBars(containerId, tiers){
+  const el=document.getElementById(containerId);
+  if(!el) return;
+  el.innerHTML=tiers.map((t,i)=>`
+    <div class="fp-bar-row">
+      <span class="fp-bar-label">${ASPECTS[i].substring(0,9)}</span>
+      <div class="fp-bar-track"><div class="fp-bar-fill" style="width:${((t+1)/4)*100}%;background:${TIER_COLORS[t]}"></div></div>
+      <span class="fp-bar-tier" style="color:${TIER_COLORS[t]}">${TIER_NAMES[t]}</span>
+    </div>`).join('');
+}
+buildBars('marcus-bars',MARCUS);
+buildBars('tanya-bars',TANYA);
+
+// ── Hero Radar ────────────────────────────────────────────────
+function drawRadar(svgId,data,cx,cy,R,labels,n,color){
+  const svg=document.getElementById(svgId);
+  if(!svg) return;
+  let h='';
+  [.25,.5,.75,1].forEach(f=>{
+    const pts=data.map((_,i)=>{const a=(i/n)*Math.PI*2-Math.PI/2;return `${cx+Math.cos(a)*R*f},${cy+Math.sin(a)*R*f}`;}).join(' ');
+    h+=`<polygon points="${pts}" fill="none" stroke="#2A2A28" stroke-width="0.5"/>`;
+  });
+  for(let i=0;i<n;i++){const a=(i/n)*Math.PI*2-Math.PI/2;h+=`<line x1="${cx}" y1="${cy}" x2="${cx+Math.cos(a)*R}" y2="${cy+Math.sin(a)*R}" stroke="#2A2A28" stroke-width="0.5"/>`;}
+  const pts=data.map((t,i)=>{const f=(t+1)/4;const a=(i/n)*Math.PI*2-Math.PI/2;return `${cx+Math.cos(a)*R*f},${cy+Math.sin(a)*R*f}`;}).join(' ');
+  const [r,g,b]=[parseInt(color.slice(1,3),16),parseInt(color.slice(3,5),16),parseInt(color.slice(5,7),16)];
+  h+=`<polygon points="${pts}" fill="rgba(${r},${g},${b},0.1)" stroke="${color}" stroke-width="1.5"/>`;
+  data.forEach((t,i)=>{
+    const f=(t+1)/4;const a=(i/n)*Math.PI*2-Math.PI/2;
+    const x=cx+Math.cos(a)*R*f,y=cy+Math.sin(a)*R*f;
+    h+=`<circle cx="${x}" cy="${y}" r="3.5" fill="${TIER_COLORS[t]}" stroke="#0A0A08" stroke-width="1.5"/>`;
+    if(labels){
+      const lx=cx+Math.cos(a)*(R+18),ly=cy+Math.sin(a)*(R+18);
+      const anchor=lx<cx-6?'end':lx>cx+6?'start':'middle';
+      h+=`<text x="${lx}" y="${ly+3}" text-anchor="${anchor}" font-family="DM Sans,sans-serif" font-size="8" fill="#7A7870">${labels[i].substring(0,4)}</text>`;
+    }
+  });
+  svg.innerHTML=h;
+}
+
+drawRadar('hero-radar',MARCUS,140,120,90,ASPECTS,10,'#C9A84C');
+
+// ── Compare Radar ─────────────────────────────────────────────
+let showingMarcus=true;
+function drawCompare(data,color){
+  const svg=document.getElementById('compare-radar');
+  if(!svg) return;
+  const cx=170,cy=160,R=110,n=10;
+  let h='';
+  [.25,.5,.75,1].forEach(f=>{
+    const pts=data.map((_,i)=>{const a=(i/n)*Math.PI*2-Math.PI/2;return `${cx+Math.cos(a)*R*f},${cy+Math.sin(a)*R*f}`;}).join(' ');
+    h+=`<polygon points="${pts}" fill="none" stroke="#2A2A28" stroke-width="0.5"/>`;
+  });
+  for(let i=0;i<n;i++){const a=(i/n)*Math.PI*2-Math.PI/2;h+=`<line x1="${cx}" y1="${cy}" x2="${cx+Math.cos(a)*R}" y2="${cy+Math.sin(a)*R}" stroke="#2A2A28" stroke-width="0.5"/>`;}
+  const pts=data.map((t,i)=>{const f=(t+1)/4;const a=(i/n)*Math.PI*2-Math.PI/2;return `${cx+Math.cos(a)*R*f},${cy+Math.sin(a)*R*f}`;}).join(' ');
+  const [r,g,b]=[parseInt(color.slice(1,3),16),parseInt(color.slice(3,5),16),parseInt(color.slice(5,7),16)];
+  h+=`<polygon points="${pts}" fill="rgba(${r},${g},${b},0.12)" stroke="${color}" stroke-width="2"/>`;
+  data.forEach((t,i)=>{
+    const f=(t+1)/4;const a=(i/n)*Math.PI*2-Math.PI/2;
+    const x=cx+Math.cos(a)*R*f,y=cy+Math.sin(a)*R*f;
+    h+=`<circle cx="${x}" cy="${y}" r="4" fill="${TIER_COLORS[t]}" stroke="#0A0A08" stroke-width="1.5"/>`;
+    const lx=cx+Math.cos(a)*(R+20),ly=cy+Math.sin(a)*(R+20);
+    const anchor=lx<cx-8?'end':lx>cx+8?'start':'middle';
+    h+=`<text x="${lx}" y="${ly+3}" text-anchor="${anchor}" font-family="DM Sans,sans-serif" font-size="9" fill="#7A7870">${ASPECTS[i].substring(0,5)}</text>`;
+  });
+  // Tier ring labels
+  ['','Spark','Forge','Prime','Apex'].forEach((t,i)=>{
+    if(!t) return;
+    h+=`<text x="${cx+4}" y="${cy-R*(i/4)-5}" font-family="'Bebas Neue',sans-serif" font-size="8" fill="#4A4A48" letter-spacing="1">${t}</text>`;
+  });
+  svg.innerHTML=h;
+}
+drawCompare(MARCUS,'#C9A84C');
+
+function toggleRadar(){
+  showingMarcus=!showingMarcus;
+  drawCompare(showingMarcus?MARCUS:TANYA,showingMarcus?'#C9A84C':'#4A9DD4');
+  document.getElementById('radar-toggle-label').textContent='Showing: '+(showingMarcus?'Marcus (Lifter)':'Tanya (Yogi)');
+}
+
+// ── Report Preview Bars ───────────────────────────────────────
+const previewAspects=[
+  {name:'Strength',tier:2},{name:'Power',tier:1},{name:'Cardio',tier:1},{name:'Mobility',tier:0},
+  {name:'Macros',tier:2},{name:'Hydration',tier:1},{name:'Food Quality',tier:1},{name:'Gut Health',tier:0}
+];
+document.getElementById('report-preview-bars').innerHTML=previewAspects.map(a=>`
+  <div style="background:#1A1A18;padding:10px 12px;border:0.5px solid #2A2A28">
+    <div style="font-size:9px;letter-spacing:1px;color:#7A7870;text-transform:uppercase;margin-bottom:6px">${a.name}</div>
+    <div style="height:3px;background:#2A2A28;border-radius:2px;margin-bottom:6px">
+      <div style="width:${((a.tier+1)/4)*100}%;height:3px;background:${TIER_COLORS[a.tier]};border-radius:2px"></div>
+    </div>
+    <div style="font-family:'Bebas Neue',sans-serif;font-size:12px;letter-spacing:1px;color:${TIER_COLORS[a.tier]}">${TIER_NAMES[a.tier]}</div>
+  </div>`).join('');
+
+// ── Animated score counter ────────────────────────────────────
+function animateCounter(el,target,duration=1500){
+  let start=0;const step=timestamp=>{
+    if(!start) start=timestamp;
+    const progress=Math.min((timestamp-start)/duration,1);
+    el.textContent=Math.floor(progress*target);
+    if(progress<1) requestAnimationFrame(step);
+    else el.textContent=target;
+  };
+  requestAnimationFrame(step);
+}
+const scoreEl=document.getElementById('score-counter');
+const scoreObs=new IntersectionObserver(entries=>{
+  if(entries[0].isIntersecting){animateCounter(scoreEl,58);scoreObs.disconnect();}
+},{threshold:.5});
+scoreObs.observe(scoreEl);
+
+// ── Form Submit ───────────────────────────────────────────────
+function handleSubmit(e){
+  e.preventDefault();
+  const lead={
+    'form-name':'primax-lead',
+    firstname:document.getElementById('f-name').value,
+    lastname:document.getElementById('f-last').value,
+    email:document.getElementById('f-email').value,
+    phone:document.getElementById('f-phone').value,
+    goal:document.getElementById('f-goal').value,
+    experience:document.getElementById('f-exp').value,
+  };
+  fetch('/',{
+    method:'POST',
+    headers:{'Content-Type':'application/x-www-form-urlencoded'},
+    body:new URLSearchParams(lead).toString()
+  })
+  .then(()=>{
+    document.getElementById('form-wrap').style.display='none';
+    document.getElementById('thankyou').style.display='block';
+  })
+  .catch(err=>{
+    console.error('Submit error:',err);
+    document.getElementById('form-wrap').style.display='none';
+    document.getElementById('thankyou').style.display='block';
+  });
+}
+</script>
+</body>
+</html>
